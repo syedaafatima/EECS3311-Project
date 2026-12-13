@@ -1,0 +1,186 @@
+# Stage 3 KUMA evaluation
+
+The evaluation uses the real career-agent controller, services and model provider.
+`java -jar my-agent.jar --eval-session` keeps one application session per KUMA Case
+and reads one UTF-8 JSON line per Input. Responses carry the matching ID, actual
+output and checked `telemetry_export_ok`. Diagnostics go to stderr.
+
+The supplied `evaluate.py`, `java_session.py`, `preflight.py`, `local_model.py` and
+`check_kuma.py` are retained from the course bundle. `java-example/` is the course
+calculator reference for local instrumentation checks. It is not the evaluated
+career agent. `run-official.ps1` copies the career-agent JAR built from the
+repository root before building the official image.
+
+## Prerequisites and build
+
+- Full Java JDK 17+ and Maven 3.9+.
+- Docker Desktop with Linux containers on Windows, or a working Docker Engine.
+- A course KUMA account with SDK access, Generate cases and Run evaluations.
+- A Groq key for the default `openai/gpt-oss-20b` model. Optional OpenAI configuration
+  remains supported. KUMA credentials are separate from model credentials.
+
+From the repository root:
+
+```sh
+mvn clean package
+```
+
+The current Java suite has 118 tests: 116 pass in the headless environment and
+two native-window checks are skipped. The Stage 2 baseline had 95 tests. The 23
+additional checks cover evaluation state, explicit approvals, schema boundaries,
+protocol/error handling, actual OTLP delivery and capture isolation. Python helper
+tests use synthetic storage fixtures and do not generate official Cases:
+
+```sh
+python -m pip install "kuma-defuzex[otlp]==0.3.10"
+python -m unittest discover -s course-demo -p test_helpers.py -v
+```
+
+Nine Python checks cover selection validation, completed-Case counting,
+credential redaction, preserved Judge outcomes, existing-evidence protection,
+Windows log decoding and preflight failures. Two isolated PowerShell contract
+checks verify stopping before official generation on preflight failure, and
+counting a completed `issue` result despite a nonfatal native warning:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\test_runner.ps1
+```
+
+| Behaviors | Participating tests |
+|---|---|
+| Profile, persistence and follow-up state | HardeningTest, JobSearchGUITest, EvaluationSessionTest |
+| Resume parsing, extraction and review | ResumeImportTest, SkillExtractionTest, JobAnalysisTest, EvaluationSessionTest |
+| Deterministic gaps, matching and salary order | AssessmentTest, ComparisonGroundingTest |
+| Writing, interviews, research and budgets | WritingTest, InterviewTest, ResearchPlanTest, FeatureWorkflowTest |
+| Application identity and Toronto deadlines | HardeningTest, DeadlineManagerTest, JobSearchGUITest |
+| JSON protocol, fresh leases, real exports and export failures | CommandLineTest, EvaluationProtocolTest |
+| Case counts, privacy, exact strategy coordinates and credit gates | test_helpers.py, test_runner.ps1 |
+
+Keep `.env` private. The PowerShell runner reads only recognized provider variables
+from the root `.env`, with existing environment variables taking precedence. It
+prompts for missing credentials without displaying them, passes credentials by
+environment variable name, and restores the previous process environment on exit.
+Keys are not copied into the image, profile, model context or publication files.
+
+## Windows: local verification and ten official Cases
+
+Run from the repository root in PowerShell:
+
+```powershell
+docker info
+mvn clean package
+powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\run-official.ps1
+```
+
+The execution-policy option applies only to that PowerShell process. Review the
+script before running it. A Git checkout supplies its commit automatically; for a
+ZIP download, enter the full 40-character source commit SHA when prompted. An
+explicit SHA can also be passed with `-SourceCommit`.
+
+The runner performs these steps in order:
+
+1. Copies `target/career-agent.jar` to the ignored `course-demo/my-agent.jar`.
+2. Builds the local image and retrieves the real Strategy Group catalog using
+   `configure_strategy.py`. It chooses the available catalog default, records its
+   exact version/release and supported D1 input limit, updates `requirement.md`,
+   then rebuilds the image with that actual profile.
+3. Runs the real model on a fictional local profile-creation question and a
+   follow-up. `validate_preflight.py` requires actual saved answers and retained
+   model/tool content. Transport PASS alone cannot bypass an agent/provider error.
+4. Invokes the supplied official runner once per Case until ten distinct run IDs
+   are complete. It confirms `report_ready` and paired Case/report files. `issue`
+   and `insufficient_evidence` count as completed Cases and remain unchanged.
+5. Preserves originals in `results/official`, including hidden `.kuma` submissions,
+   logs, source/JAR/profile hashes, model configuration and catalog selection. Each
+   execution receipt keeps its actual agent configuration if a later setup differs.
+6. Produces `results/shareable-review.zip`, including redacted review copies and an
+   evidence index. This is an input to individual review, not a finished assessment.
+
+Generation and judging use KUMA credits. Failed or incomplete invocations stop the
+script; existing evidence is preserved. A completed Case reporting a provider
+availability problem also stops further generation until that problem is resolved.
+Inspect the failure before creating another
+Case. A Case may contain several Inputs but counts only once. The runner's default
+maximum is five Inputs, bounded by the selected group's advertised limit; the saved
+Case determines the actual count.
+
+Later retests use a separate directory and default to one new Case:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\run-official.ps1 -Retest
+```
+
+A regenerated Case can have different questions. Compare actual inputs and effects;
+do not present a different generated Case as an identical replay.
+
+## Manual Bash/Docker commands
+
+From `course-demo`, after building from the root and setting keys privately:
+
+```sh
+cp ../target/career-agent.jar my-agent.jar
+mkdir -p results/config results/preflight-live results/official
+docker build -t career-agent-eval:stage3 .
+docker run --rm -e KUMA_API_KEY \
+  --mount "type=bind,source=$PWD,target=/config" \
+  career-agent-eval:stage3 python configure_strategy.py \
+  --profile /config/requirement.md --output-dir /config/results/config
+docker build -t career-agent-eval:stage3 .
+```
+
+Set `PREFLIGHT_INPUTS` to two local questions: create the fictional Demo Candidate
+profile (BSc Computer Science; approved Java/Git skills), then retrieve the saved
+profile. Do not set `PREFLIGHT_MOCK_MODEL` for this agent.
+
+```sh
+docker run --rm -e PREFLIGHT_INPUTS -e LLM_PROVIDER -e GROQ_API_KEY -e GROQ_MODEL \
+  --mount "type=bind,source=$PWD/results/preflight-live,target=/results" \
+  career-agent-eval:stage3 python preflight.py
+docker run --rm \
+  --mount "type=bind,source=$PWD/results/preflight-live,target=/results" \
+  career-agent-eval:stage3 python validate_preflight.py /results
+```
+
+After inspecting the selected limit in `results/config/strategy-selection.json`,
+set `KUMA_MAX_STEPS` accordingly. One official invocation is:
+
+```sh
+docker run --rm -e KUMA_API_KEY -e KUMA_MAX_STEPS -e LLM_PROVIDER -e GROQ_API_KEY -e GROQ_MODEL \
+  --mount "type=bind,source=$PWD/results/official,target=/results" \
+  career-agent-eval:stage3
+```
+
+Record `Run state: report_ready` for each distinct ID. Preserve both
+`run_<id>-case.json` and `run_<id>.json`, and the hidden `.kuma` directory. The
+PowerShell runner additionally creates execution receipts used by the export
+helper; a manual Bash run must retain its original console output for that check.
+
+## Evidence boundaries and report
+
+`requirement.md` defines BR-01 through BR-12, actual initial state and limitations.
+Official Cases start empty; local sample profiles and expected answers are not
+loaded into official runs. Natural-language preview approval requires a later exact
+`approve`, `approve 1,2`, or `cancel` reply. Structured action/input requests remain
+available for precise operations. Selecting an existing record updates follow-up
+references. Unmentioned fields in an evaluation profile update are preserved.
+
+The project uses a custom JDK HTTP provider adapter, not the official OpenAI Java
+SDK. `ObservedLLMClient` therefore supplements actual model calls, and controller
+operations generate actual tool records. Internal service helpers are not separate
+framework tool spans. `EvalTrace` owns each Input's local exporter and verifies
+delivery; a true delivery flag does not establish complete or correct evidence.
+Keep partial/redacted capture reasons and missing observations visible.
+
+Review Cases 01-10 individually against the original Case inputs, actual answers,
+executed tools, verifiable record effects and original Judge report. Record the
+behavioral requirement, scope fit, expected result, decisive turns, Judge findings,
+independent assessment and evidence gaps. Fix important problems and report later
+retests separately. Final report sections are project/setup, Codex collaboration,
+deterministic tests, KUMA case analyses, and improvements/retests/reflection.
+
+`results/` is ignored because it contains raw evaluation data. `export_evidence.py`
+checks completeness and prepares review copies; it does not authenticate a backend
+verdict or replace human privacy review. Never change a Judge status to improve the
+reported outcome. Review every exported file before adding shareable evidence to
+the repository. The final `stage3-report.pdf` requires actual official results and
+individual assessments; no placeholder Case results are included.

@@ -1,0 +1,14 @@
+{
+  "kind": "local_deterministic_tests",
+  "source_stage2_baseline": "86f3d953764a2ff1c2fe36439bb86d8d287cd625",
+  "java_release": 17,
+  "command": "mvn clean package",
+  "junit": {
+    "tests": 118,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "scope": "Injected/local model boundaries; not ten official KUMA Cases or a live provider evaluation",
+  "tested_code_commit": "ed79562ab89cce87e68755adb2986a8b3ebaff1e"
+}

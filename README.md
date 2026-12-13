@@ -38,6 +38,7 @@ JAR installation or separate database server is needed.
 | Apache POI | 5.4.1 | DOCX resume parsing |
 | Log4j Core | 2.24.3 | Runtime logging support |
 | JUnit Jupiter | 5.12.2 | Automated verification |
+| OpenTelemetry SDK / OTLP exporter | 1.68.0 | Per-Input KUMA evaluation evidence |
 
 Build the application and run its tests:
 
@@ -53,8 +54,9 @@ using the shipped sample files.
 To run tests separately, use `mvn test`. Tests use injected model responses/local
 HTTP endpoints and do not need a real API key. Two optional native-window checks
 run when `DISPLAY` is configured and a desktop Java runtime is available; otherwise
-they are skipped. The suite now contains 95 checks, including eight standalone CLI
-checks and seven comparison-grounding checks: the current headless run passes 93 and skips the two native-window checks.
+they are skipped. The Stage 2 baseline contains 95 checks, including eight standalone CLI
+checks and seven comparison-grounding checks. Stage 3 adds 23 evaluation checks;
+the current 118-check headless run passes 116 and skips the two native-window checks.
 The earlier desktop-enabled run passed the original 80 checks, including an
 end-to-end F01–F17 workflow and native AI consent/review dialogs. See the
 [feature verification record](docs/feature-verification.md) for coverage and limits.
@@ -149,6 +151,7 @@ GUI/CLI records; `--data-dir` lets an automated run use separate records.
 | `--data-dir DIR` | Read/write records in that directory; default `data` |
 | `--allow-ai` | Explicit consent to send relevant saved records for batch AI actions |
 | `--help` or `-h` | Print options and input format without creating records or contacting AI |
+| `--eval-session` | KUMA JSON-line session with isolated Case state and per-Input OTLP capture; use without other options |
 
 A single request has an action and optional input object:
 
@@ -339,3 +342,30 @@ For implementation status and limitations, see the
 [Stage 2 implementation report](stage2-report.pdf),
 [commit summary](docs/weekly-commit-summary.md),
 [implemented UML](Diagrams/stage2_class_diagram.png).
+
+## 6. Stage 3 testing and KUMA validation
+
+The [evaluation README](course-demo/README.md) documents the Java evaluation entry
+point, Docker build, project-specific preflight, private configuration, official
+Case collection and separate retests. [requirement.md](course-demo/requirement.md)
+defines BR-01–BR-12, actual tools, empty initial Case state and limitations.
+
+```sh
+mvn clean package
+java -jar target/career-agent.jar --eval-session
+```
+
+The evaluation mode accepts one JSON line with `id`, text `input` and `otlp`
+settings per Input and returns one JSON line with the matching ID, actual output
+and checked export status. It calls the existing application services, retains
+records and approvals within a Case, and starts fresh for a new Case. The normal
+GUI and interactive/task-file CLI launch commands remain available.
+
+Local evidence is in [evidence/stage3/local](evidence/stage3/local). Java checks,
+the reference self-check, and the project's structured preflight are local
+verification; they are not official hosted KUMA Cases. The live-provider preflight,
+ten generated-and-judged Cases, individual assessments and final `stage3-report.pdf`
+require actual course-account execution and review and are still pending at this
+checkpoint (0 of 10 official Cases). Raw `course-demo/results/` is
+ignored; only reviewed publication copies belong in Git. Keys never belong in
+source, profiles, reports, screenshots or committed output.
