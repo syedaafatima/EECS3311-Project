@@ -42,6 +42,21 @@ def completed_runs(root):
     return runs
 
 
+def review_file(root, destination, path, secrets):
+    relative = path.relative_to(root)
+    if path.is_symlink() or not re.fullmatch(r"[A-Za-z0-9_.\-/]+", str(relative)):
+        raise ValueError("Unexpected evidence path")
+    original = path.read_bytes()
+    encoding = "utf-16" if original.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    value = json.loads(original.decode(encoding)) if path.suffix == ".json" else original.decode(encoding)
+    cleaned = redact(value, secrets)
+    target = destination / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n" if path.suffix == ".json" else cleaned, encoding="utf-8")
+    return {"path": str(relative), "source_sha256": hashlib.sha256(original).hexdigest(),
+            "published_sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "redacted": cleaned != value}
+
+
 def prepare(root, destination, minimum=10):
     runs = completed_runs(root)
     if len(runs) != minimum:
@@ -60,22 +75,32 @@ def prepare(root, destination, minimum=10):
             paths.append(root / invocation)
         files = []
         for path in paths:
-            relative = path.relative_to(root)
-            if path.is_symlink() or not re.fullmatch(r"[A-Za-z0-9_.\-/]+", str(relative)):
-                raise ValueError("Unexpected evidence path")
-            original = path.read_bytes()
-            encoding = "utf-16" if original.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-            value = json.loads(original.decode(encoding)) if path.suffix == ".json" else original.decode(encoding)
-            cleaned = redact(value, secrets)
-            target = destination / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n" if path.suffix == ".json" else cleaned, encoding="utf-8")
-            files.append({"path": str(relative), "source_sha256": hashlib.sha256(original).hexdigest(),
-                          "published_sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "redacted": cleaned != value})
+            files.append(review_file(root, destination, path, secrets))
         steps = case.get("case", {}).get("steps", case.get("case", {}).get("inputs", []))
         index.append({"analysis_number": f"{number:02d}", "run_id": run_id, "actual_input_count": len(steps),
                       "judge_status": report["status"], "issues": len(report.get("issues", [])),
                       "evidence_gaps": len(report.get("evidence_gaps", [])), "files": files})
+    failures = []
+    failure_root = root / "service-failures"
+    if failure_root.exists():
+        for archive in sorted(failure_root.iterdir()):
+            if not archive.is_dir() or archive.is_symlink():
+                raise ValueError("Unexpected service-failure archive")
+            summary_path = archive / "failure.json"
+            summary = json.loads(summary_path.read_text(encoding="utf-8-sig"))
+            if summary.get("status") != "service_failure" or summary.get("counted_as_completed") is not False:
+                raise ValueError("Service failures must remain separate from completed Cases")
+            files = []
+            for path in sorted(archive.rglob("*")):
+                if path.is_symlink():
+                    raise ValueError("Unexpected service-failure evidence link")
+                if path.is_file():
+                    if path.suffix not in {".json", ".log", ".md", ".txt"}:
+                        raise ValueError("Unexpected service-failure evidence format")
+                    files.append(review_file(root, destination, path, secrets))
+            failures.append({"run_id": summary["run_id"], "status": "service_failure",
+                             "counted_as_completed": False, "files": files})
+    (destination / "service-failures-index.json").write_text(json.dumps(failures, indent=2) + "\n", encoding="utf-8")
     for name in ["run-manifest.json", "catalog.json", "agent-profile.md"]:
         path = root / name
         if path.is_file():

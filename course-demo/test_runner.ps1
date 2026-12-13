@@ -22,8 +22,10 @@ function global:docker {
     if ($careerArguments -contains 'KUMA_MAX_STEPS' -and $careerArguments[-1] -eq 'unit-eval:image') {
         $global:careerRunnerFixture.OfficialCalls++
         $careerDirectory = Join-Path $global:careerRunnerFixture.Course 'results/official'
-        [IO.File]::WriteAllText((Join-Path $careerDirectory 'run_synthetic_runner-case.json'), '{"origin":"synthetic unit fixture, not a KUMA Case"}')
-        [IO.File]::WriteAllText((Join-Path $careerDirectory 'run_synthetic_runner.json'), '{"run_id":"run_synthetic_runner","status":"issue"}')
+        $careerRunId = 'run_synthetic_runner'
+        if ($global:careerRunnerFixture.OfficialCalls -gt 1) { $careerRunId += '_' + $global:careerRunnerFixture.OfficialCalls }
+        [IO.File]::WriteAllText((Join-Path $careerDirectory ($careerRunId + '-case.json')), '{"origin":"synthetic unit fixture, not a KUMA Case"}')
+        [IO.File]::WriteAllText((Join-Path $careerDirectory ($careerRunId + '.json')), ('{"run_id":"' + $careerRunId + '","status":"issue"}'))
         Write-Output 'Run state: report_ready'
         Write-Error 'Synthetic native warning; execution still succeeded.' -ErrorAction Continue
     }
@@ -50,6 +52,26 @@ try {
         throw 'The runner did not preserve and count the completed issue result.'
     }
     Write-Host 'PASS: one completed issue is counted once despite a nonfatal native warning.'
+    $careerOfficial = Join-Path $careerTestCourse 'results/official'
+    $careerOriginalVerdict = [IO.File]::ReadAllBytes((Join-Path $careerOfficial 'run_synthetic_runner.json'))
+    $careerFailedId = 'run_' + ('a' * 32)
+    $careerSupportId = 'b' * 32
+    New-Item -ItemType Directory -Path (Join-Path $careerOfficial '.kuma/requests') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $careerOfficial ($careerFailedId + '-case.json')), '{"origin":"official","scope":"synthetic test only"}')
+    [IO.File]::WriteAllText((Join-Path $careerOfficial '.kuma/requests/request-synthetic.json'),
+        ('{"request_type":"judgment","status":"failed","run_id":"' + $careerFailedId + '","case_id":"case_synthetic","client_request_id":"kreq_synthetic","operation_id":"synthetic","error_code":"service_busy"}'))
+    [IO.File]::WriteAllText((Join-Path $careerOfficial 'invocation-service-fixture.log'), ('SB003 Support ID: ' + $careerSupportId))
+    Copy-Item (Join-Path $PSScriptRoot 'archive-service-failure.ps1') $careerTestCourse
+    & (Join-Path $careerTestCourse 'archive-service-failure.ps1') -RunId $careerFailedId -SupportId $careerSupportId
+    & (Join-Path $careerTestCourse 'run-official.ps1') -Count 2 -SourceCommit ('0'*40) -Image 'unit-eval:image'
+    $careerActualVerdict = [IO.File]::ReadAllBytes((Join-Path $careerOfficial 'run_synthetic_runner.json'))
+    if ($global:careerRunnerFixture.OfficialCalls -ne 2 -or
+        [Convert]::ToBase64String($careerActualVerdict) -ne [Convert]::ToBase64String($careerOriginalVerdict) -or
+        !(Test-Path (Join-Path $careerOfficial 'run_synthetic_runner_2-execution.json')) -or
+        !(Test-Path (Join-Path $careerOfficial ('service-failures/' + $careerFailedId + '/failure.json')))) {
+        throw 'Recovery repeated a completed Case, changed its verdict, or lost the failed attempt.'
+    }
+    Write-Host 'PASS: after service-failure archival, the runner keeps the completed verdict and generates only the remaining Case.'
 }
 finally {
     Remove-Item function:\docker -ErrorAction SilentlyContinue

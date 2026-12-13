@@ -77,6 +77,32 @@ class EvaluationHelpersTest(unittest.TestCase):
             prepare(root,root/"review",minimum=1)
             self.assertIn("report_ready",(root/"review/unit.log").read_text(encoding="utf-8"))
 
+    def test_archived_service_failures_are_preserved_redacted_and_not_counted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);self.write_run(root)
+            archive=root/"service-failures/run_synthetic_failed";archive.mkdir(parents=True)
+            (archive/"failure.json").write_text(json.dumps({"run_id":"run_synthetic_failed","status":"service_failure","counted_as_completed":False}))
+            original=json.dumps({"origin":"official","case":{"steps":["gsk_"+"a"*20]}})
+            (archive/"run_synthetic_failed-case.json").write_text(original)
+            (archive/"invocation-unit.log").write_text("ServiceBusyError SB003",encoding="utf-16")
+            self.assertEqual(1,len(completed_runs(root)))
+            index=prepare(root,root/"review",minimum=1)
+            self.assertEqual(1,len(index))
+            failures=json.loads((root/"review/service-failures-index.json").read_text())
+            self.assertEqual(False,failures[0]["counted_as_completed"])
+            self.assertEqual(original,(archive/"run_synthetic_failed-case.json").read_text())
+            public=(root/"review/service-failures/run_synthetic_failed/run_synthetic_failed-case.json").read_text()
+            self.assertIn("REDACTED TOKEN",public)
+            self.assertNotIn("gsk_"+"a"*20,public)
+            self.assertIn("SB003",(root/"review/service-failures/run_synthetic_failed/invocation-unit.log").read_text())
+
+    def test_service_failure_cannot_be_relabelled_as_a_completed_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);self.write_run(root)
+            archive=root/"service-failures/run_synthetic_failed";archive.mkdir(parents=True)
+            (archive/"failure.json").write_text(json.dumps({"run_id":"run_synthetic_failed","status":"service_failure","counted_as_completed":True}))
+            with self.assertRaises(ValueError):prepare(root,root/"review",minimum=1)
+
     def preflight(self, root, error=False):
         folder=root/".kuma/runs/local-synthetic-unit/submissions";folder.mkdir(parents=True)
         for index,output in enumerate(["Profile saved for Demo Candidate.","Demo Candidate; skills Java, Git"]):

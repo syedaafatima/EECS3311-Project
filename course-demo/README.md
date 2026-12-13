@@ -36,11 +36,12 @@ python -m pip install "kuma-defuzex[otlp]==0.3.10"
 python -m unittest discover -s course-demo -p test_helpers.py -v
 ```
 
-Nine Python checks cover selection validation, completed-Case counting,
+Eleven Python checks cover selection validation, completed-Case counting,
 credential redaction, preserved Judge outcomes, existing-evidence protection,
-Windows log decoding and preflight failures. Two isolated PowerShell contract
+Windows log decoding, preflight failures and separately retained service failures. Three isolated PowerShell contract
 checks verify stopping before official generation on preflight failure, and
-counting a completed `issue` result despite a nonfatal native warning:
+counting a completed `issue` result despite a nonfatal native warning, and
+continuing from the existing completed count after service-failure archival:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\test_runner.ps1
@@ -103,6 +104,40 @@ Inspect the failure before creating another
 Case. A Case may contain several Inputs but counts only once. The runner's default
 maximum is five Inputs, bounded by the selected group's advertised limit; the saved
 Case determines the actual count.
+
+### Terminal KUMA service failure
+
+A `ServiceBusyError` with support code `SB003` is a service failure during
+generation or judging. Keep the original files and inspect saved request states
+with `kuma requests list`. An active or uncertain operation requires SDK recovery;
+`resume_request` returns a terminal `failed` record without restarting it.
+
+For a judgment whose durable SDK record is `failed` with error code
+`service_busy`, the local helper accepts the exact Run ID and the support ID
+from its original invocation log:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\archive-service-failure.ps1 -RunId run_<32-hex-id> -SupportId <32-hex-support-id>
+```
+
+The helper refuses saved reports, completed receipts, active requests, other
+error types, mismatched logs and existing archives. It verifies backup copies,
+then moves only the incomplete Case artifact into
+`results/official/service-failures/<run-id>`. Original SDK requests, submissions
+and invocation logs remain in place. No service call, new Case or judgment is
+started by this helper. A terminal service failure does not count as one of the
+ten completed Cases, and no `issue` verdict is removed. The original runner can
+then continue from its completed count after service availability is restored;
+additional generation/judging uses KUMA credits.
+
+The review exporter includes redacted copies and a separate
+`service-failures-index.json`. Record the failed attempt and its support code in
+the report alongside the ten completed Case analyses. Six isolated recovery
+checks verify preservation and refusal conditions:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\test_service_recovery.ps1
+```
 
 Later retests use a separate directory and default to one new Case:
 
