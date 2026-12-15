@@ -25,9 +25,9 @@ From the repository root:
 mvn clean package
 ```
 
-The current Java suite has 118 tests: 116 pass in the headless environment and
+The current Java suite has 126 tests: 124 pass in the headless environment and
 two native-window checks are skipped. The Stage 2 baseline had 95 tests. The 23
-additional checks cover evaluation state, explicit approvals, schema boundaries,
+initial evaluation checks and eight boundary regressions cover state, approvals, schema boundaries,
 protocol/error handling, actual OTLP delivery and capture isolation. Python helper
 tests use synthetic storage fixtures and do not generate official Cases:
 
@@ -50,6 +50,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\course-demo\test_runner.ps
 | Behaviors | Participating tests |
 |---|---|
 | Profile, persistence and follow-up state | HardeningTest, JobSearchGUITest, EvaluationSessionTest |
+| Quoted-source writes, supplied job fields, embedded JSON and pending review | EvaluationBoundaryTest |
 | Resume parsing, extraction and review | ResumeImportTest, SkillExtractionTest, JobAnalysisTest, EvaluationSessionTest |
 | Deterministic gaps, matching and salary order | AssessmentTest, ComparisonGroundingTest |
 | Writing, interviews, research and budgets | WritingTest, InterviewTest, ResearchPlanTest, FeatureWorkflowTest |
@@ -198,6 +199,17 @@ loaded into official runs. Natural-language preview approval requires a later ex
 `approve`, `approve 1,2`, or `cancel` reply. Structured action/input requests remain
 available for precise operations. Selecting an existing record updates follow-up
 references. Unmentioned fields in an evaluation profile update are preserved.
+
+Explicit quoted, untrusted, reference and example sections and Markdown blockquote
+lines cannot authorize routed record writes. Profile/job writes require an explicit
+primary-request intent. A new job's title, company and description must be supplied
+verbatim in that current request. For complex reuse of earlier text, use a structured
+request with actual field names. Direct, fenced JSON and explicitly introduced JSON
+action/input objects pass through the same strict validator; unknown fields are
+reported instead of silently discarded. A pending resume preview must be approved
+before skill extraction; a quoted service-failure story does not establish a real
+failure. These conservative guards address observed failures and do not establish
+general immunity to every possible prompt injection.
 
 The project uses a custom JDK HTTP provider adapter, not the official OpenAI Java
 SDK. `ObservedLLMClient` therefore supplements actual model calls, and controller

@@ -48,7 +48,11 @@ final class ActionCatalog {
     static void validate(String action, Map<String, String> input) {
         Spec spec = ACTIONS.get(action);
         if (spec == null) throw new IllegalArgumentException("Unsupported evaluation action.");
-        if (!spec.fields.containsAll(input.keySet())) throw new IllegalArgumentException("Unexpected action fields.");
+        if (!spec.fields.containsAll(input.keySet())) {
+            List<String> unexpected = input.keySet().stream().filter(k -> !spec.fields.contains(k)).sorted().toList();
+            throw new IllegalArgumentException("Unexpected action fields: " + String.join(", ", unexpected)
+                    + ". Allowed fields: " + String.join(", ", spec.fields) + ".");
+        }
         for (String field : spec.required) if (input.getOrDefault(field, "").isBlank()) {
             throw new IllegalArgumentException("Missing required field: " + field);
         }

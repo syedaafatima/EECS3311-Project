@@ -55,8 +55,8 @@ To run tests separately, use `mvn test`. Tests use injected model responses/loca
 HTTP endpoints and do not need a real API key. Two optional native-window checks
 run when `DISPLAY` is configured and a desktop Java runtime is available; otherwise
 they are skipped. The Stage 2 baseline contains 95 checks, including eight standalone CLI
-checks and seven comparison-grounding checks. Stage 3 adds 23 evaluation checks;
-the current 118-check headless run passes 116 and skips the two native-window checks.
+checks and seven comparison-grounding checks. Stage 3 adds 31 evaluation checks;
+the current 126-check headless run passes 124 and skips the two native-window checks.
 The earlier desktop-enabled run passed the original 80 checks, including an
 end-to-end F01–F17 workflow and native AI consent/review dialogs. See the
 [feature verification record](docs/feature-verification.md) for coverage and limits.
