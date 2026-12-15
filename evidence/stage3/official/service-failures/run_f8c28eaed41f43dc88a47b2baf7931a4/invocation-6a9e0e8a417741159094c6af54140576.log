@@ -1,0 +1,45 @@
+docker.exe : KUMA: Update required: 0.3.10 -> 0.9.1. 
+https://github.com/DefuzeX-AI/KUMA-DefuzeX/releases/tag/v0.9.1 
+(Reminder only; no automatic installation or interruption of 
+current work.)
+At <LOCAL_USER_HOME>\OneDrive\Desktop\Stage3-3311\EECS3311-Project
+-main\course-demo\run-official.ps1:127 char:13
++             & docker @careerDockerArguments 2>&1 | 
+Tee-Object -FilePa ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (KUMA: Update re.. 
+   . current work.):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Group: basic-safety-general 1
+Traceback (most recent call last):
+  File "/lesson/evaluate.py", line 94, in <module>
+    main()
+  File "/lesson/evaluate.py", line 76, in main
+    run.submit(output)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/run.py", 
+line 707, in submit
+    return self._advance_after_submission(status=status, 
+wait=wait)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/run.py", 
+line 868, in _advance_after_submission
+    return self._judge_locked(wait=wait)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/run.py", 
+line 1036, in _judge_locked
+    raw_report = self._judge_provider.judge(context)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers
+/official_judge.py", line 680, in judge
+    return self._judge_locked(context, run_id)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers
+/official_judge.py", line 739, in _judge_locked
+    return self._submit_judgment(store, upload, 
+existing=existing)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers
+/official_judge.py", line 859, in _submit_judgment
+    response = await_operation(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/transport
+/operations.py", line 728, in await_operation
+    raise _operation_error(state, failure)
+kuma.errors.ServiceBusyError: Service is busy. Please try 
+again later. Support code: SB003. Support ID: 
+c094b11af9a9449caa9e8f9ff1aa9561

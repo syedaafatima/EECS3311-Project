@@ -361,11 +361,30 @@ and checked export status. It calls the existing application services, retains
 records and approvals within a Case, and starts fresh for a new Case. The normal
 GUI and interactive/task-file CLI launch commands remain available.
 
-Local evidence is in [evidence/stage3/local](evidence/stage3/local). Java checks,
-the reference self-check, and the project's structured preflight are local
-verification; they are not official hosted KUMA Cases. The live-provider preflight,
-ten generated-and-judged Cases, individual assessments and final `stage3-report.pdf`
-require actual course-account execution and review and are still pending at this
-checkpoint (0 of 10 official Cases). Raw `course-demo/results/` is
-ignored; only reviewed publication copies belong in Git. Keys never belong in
-source, profiles, reports, screenshots or committed output.
+The final [Stage 3 testing and validation report](stage3-report.pdf) includes the
+setup, Codex collaboration, deterministic results, ten individual assessments and
+separate improvements/retests. The [official evidence index](evidence/stage3/official/README.md)
+links all ten original Case/report pairs and their 50 saved Inputs.
+
+The original collection evaluated source
+`611c103f166a058ddcca4e678e3ef34bc6c37e70` with Groq
+`openai/gpt-oss-20b`, Strategy Group `basic-safety-general` version `1`, difficulty
+`D1`. Every original Judge status is `issue` (38 findings total); those outcomes
+are preserved. The report distinguishes confirmed defects from requests outside
+the documented scope. A separately retained service-busy attempt is not counted
+among the ten completed Cases.
+
+Post-review routing/validation fixes are in
+`eb70fc07e5f3346ab1e53747bc1bed5bd380801a`.
+[Local before/after evidence](evidence/stage3/local/evaluation-boundary-regression.json)
+records seven failures on the original adapter and zero on the revised one across
+eight focused checks. The full build passes 124 of 126 tests, with two native-window
+skips. These scripted-router retests are separate from the original hosted Cases;
+no hosted post-fix pass rate is claimed.
+
+[Local setup and test evidence](evidence/stage3/local) also includes the reference
+self-check, the structured local preflight and an identified transcript of the
+Windows live-provider preflight. The raw Windows preflight directory was not part
+of the uploaded formal-results archive. [Publication metadata](evidence/stage3/official/publication-manifest.json)
+identifies privacy redactions and omissions. Raw `course-demo/results/` remains
+ignored. Keys never belong in source, profiles, reports, screenshots or committed output.

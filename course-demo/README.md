@@ -229,5 +229,8 @@ deterministic tests, KUMA case analyses, and improvements/retests/reflection.
 checks completeness and prepares review copies; it does not authenticate a backend
 verdict or replace human privacy review. Never change a Judge status to improve the
 reported outcome. Review every exported file before adding shareable evidence to
-the repository. The final `stage3-report.pdf` requires actual official results and
-individual assessments; no placeholder Case results are included.
+the repository. The completed [stage3-report.pdf](../stage3-report.pdf) contains all
+ten individual assessments. [Reviewed official evidence](../evidence/stage3/official/README.md)
+preserves the original Cases and Judge outcomes. Post-review local regressions are
+separate from that hosted collection; no placeholder results or new hosted
+post-fix verdicts are presented.

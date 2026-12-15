@@ -1,0 +1,24 @@
+{
+  "scope": "Selected authentic excerpts from the saved Codex reading/integration checkpoint; not a full chat transcript.",
+  "request_excerpt": "Okay now it is time for the final part of this project, Part 3. The professor has provided us a zip file with the stage 3 instructions as well as additional files that I have attached here.",
+  "stage2_source_commit": "86f3d953764a2ff1c2fe36439bb86d8d287cd625",
+  "recorded_before_stage3_source_changes": true,
+  "reading_response_fragments": {
+    "entry_point": "ca.yorku.careeragent.ui.JobSearchCLI.main -> CommandLine.main/execute",
+    "real_request_path": "AgentController.submitRequest -> CareerFacade -> CareerAgent/ToolManager/Repository",
+    "business_state": "Repository/LocalRecords JSON files in data/; interview state persists there",
+    "pending_state": "AgentController retains pending resume, skill, job-analysis and document approvals in memory",
+    "current_model": "Groq openai/gpt-oss-20b by default; OpenAI gpt-4.1-mini optional; configured environment/.env",
+    "build": "mvn package produces target/career-agent.jar",
+    "current_sdk": "Custom JDK HttpClient; not the official OpenAI Java SDK"
+  },
+  "human_approval_excerpt": "yes do everything",
+  "integration_plan_response_excerpts": [
+    "Add --eval-session dispatch while preserving the existing GUI and CLI launch modes",
+    "Keep one real AgentController, CareerFacade and isolated record store alive for all Inputs in one Case",
+    "Route supported KUMA text requests to actual existing project actions, retain follow-up context, and ask for missing information or required approvals",
+    "Return matching response IDs as one flushed JSON line per Input; send diagnostics to stderr",
+    "Use current Input OTLP settings to capture actual model/tool execution and report the checked export outcome",
+    "Profile actual job-agent capabilities and limitations, using a Strategy Group coordinate verified against the KUMA catalog"
+  ]
+}
