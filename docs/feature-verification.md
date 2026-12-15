@@ -1,11 +1,9 @@
-# Stage 2 feature verification baseline
+# Feature verification
 
-The Stage 2 baseline contains **95 tests** after adding eight standalone CLI checks and seven comparison-grounding checks. The
+The suite contains **95 tests** after adding eight standalone CLI checks and seven comparison-grounding checks. The
 current headless Maven package run passes **93**, with no failures/errors and two
 native-window checks skipped. The earlier desktop-enabled run passed the original
 **80 tests with no failures, errors or skips**.
-The current Stage 3 suite and evaluation evidence are documented in
-[course-demo/README.md](../course-demo/README.md).
 It includes an F01–F17 workflow replay using the shipped demo PDF, real local
 persistence, CLI input and application restarts. Two native-window tests exercise
 the Swing desktop; one specifically opens and approves the AI consent/review dialogs.

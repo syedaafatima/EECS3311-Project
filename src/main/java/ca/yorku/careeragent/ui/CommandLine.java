@@ -37,13 +37,6 @@ public final class CommandLine {
 
     /** Returns 0 on success, 1 on a failed request, and 2 on usage/input errors. */
     public static int execute(String[] args, InputStream stdin, PrintStream out, PrintStream err) {
-        if (args.length > 0 && args[0].equals("--eval-session")) {
-            if (args.length != 1) {
-                err.println("Use --eval-session without additional options.");
-                return 2;
-            }
-            return ca.yorku.careeragent.eval.EvalMain.execute(stdin, out, err);
-        }
         Options options;
         List<Task> tasks;
         try {
@@ -175,7 +168,6 @@ public final class CommandLine {
                   --data-dir DIR    Store/read records in DIR (default: data).
                   --allow-ai        Consent to send relevant saved records for batch AI requests.
                   --help, -h        Show this help without opening data or contacting a provider.
-                  --eval-session    KUMA persistent JSON-line session; isolated Case data and OTLP capture.
                 JSON: {"action":"profile.show","input":{}}
                 Batch: {"requests":[{"action":"profile.show","input":{}}]}
                 Inputs are strings; a batch runs in order and stops at its first failed request.

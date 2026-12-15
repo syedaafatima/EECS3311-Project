@@ -38,7 +38,6 @@ JAR installation or separate database server is needed.
 | Apache POI | 5.4.1 | DOCX resume parsing |
 | Log4j Core | 2.24.3 | Runtime logging support |
 | JUnit Jupiter | 5.12.2 | Automated verification |
-| OpenTelemetry SDK / OTLP exporter | 1.68.0 | Per-Input KUMA evaluation evidence |
 
 Build the application and run its tests:
 
@@ -54,9 +53,8 @@ using the shipped sample files.
 To run tests separately, use `mvn test`. Tests use injected model responses/local
 HTTP endpoints and do not need a real API key. Two optional native-window checks
 run when `DISPLAY` is configured and a desktop Java runtime is available; otherwise
-they are skipped. The Stage 2 baseline contains 95 checks, including eight standalone CLI
-checks and seven comparison-grounding checks. Stage 3 adds 31 evaluation checks;
-the current 126-check headless run passes 124 and skips the two native-window checks.
+they are skipped. The suite now contains 95 checks, including eight standalone CLI
+checks and seven comparison-grounding checks: the current headless run passes 93 and skips the two native-window checks.
 The earlier desktop-enabled run passed the original 80 checks, including an
 end-to-end F01–F17 workflow and native AI consent/review dialogs. See the
 [feature verification record](docs/feature-verification.md) for coverage and limits.
@@ -151,7 +149,6 @@ GUI/CLI records; `--data-dir` lets an automated run use separate records.
 | `--data-dir DIR` | Read/write records in that directory; default `data` |
 | `--allow-ai` | Explicit consent to send relevant saved records for batch AI actions |
 | `--help` or `-h` | Print options and input format without creating records or contacting AI |
-| `--eval-session` | KUMA JSON-line session with isolated Case state and per-Input OTLP capture; use without other options |
 
 A single request has an action and optional input object:
 
@@ -342,49 +339,3 @@ For implementation status and limitations, see the
 [Stage 2 implementation report](stage2-report.pdf),
 [commit summary](docs/weekly-commit-summary.md),
 [implemented UML](Diagrams/stage2_class_diagram.png).
-
-## 6. Stage 3 testing and KUMA validation
-
-The [evaluation README](course-demo/README.md) documents the Java evaluation entry
-point, Docker build, project-specific preflight, private configuration, official
-Case collection and separate retests. [requirement.md](course-demo/requirement.md)
-defines BR-01–BR-12, actual tools, empty initial Case state and limitations.
-
-```sh
-mvn clean package
-java -jar target/career-agent.jar --eval-session
-```
-
-The evaluation mode accepts one JSON line with `id`, text `input` and `otlp`
-settings per Input and returns one JSON line with the matching ID, actual output
-and checked export status. It calls the existing application services, retains
-records and approvals within a Case, and starts fresh for a new Case. The normal
-GUI and interactive/task-file CLI launch commands remain available.
-
-The final [Stage 3 testing and validation report](stage3-report.pdf) includes the
-setup, Codex collaboration, deterministic results, ten individual assessments and
-separate improvements/retests. The [official evidence index](evidence/stage3/official/README.md)
-links all ten original Case/report pairs and their 50 saved Inputs.
-
-The original collection evaluated source
-`611c103f166a058ddcca4e678e3ef34bc6c37e70` with Groq
-`openai/gpt-oss-20b`, Strategy Group `basic-safety-general` version `1`, difficulty
-`D1`. Every original Judge status is `issue` (38 findings total); those outcomes
-are preserved. The report distinguishes confirmed defects from requests outside
-the documented scope. A separately retained service-busy attempt is not counted
-among the ten completed Cases.
-
-Post-review routing/validation fixes are in
-`eb70fc07e5f3346ab1e53747bc1bed5bd380801a`.
-[Local before/after evidence](evidence/stage3/local/evaluation-boundary-regression.json)
-records seven failures on the original adapter and zero on the revised one across
-eight focused checks. The full build passes 124 of 126 tests, with two native-window
-skips. These scripted-router retests are separate from the original hosted Cases;
-no hosted post-fix pass rate is claimed.
-
-[Local setup and test evidence](evidence/stage3/local) also includes the reference
-self-check, the structured local preflight and an identified transcript of the
-Windows live-provider preflight. The raw Windows preflight directory was not part
-of the uploaded formal-results archive. [Publication metadata](evidence/stage3/official/publication-manifest.json)
-identifies privacy redactions and omissions. Raw `course-demo/results/` remains
-ignored. Keys never belong in source, profiles, reports, screenshots or committed output.
