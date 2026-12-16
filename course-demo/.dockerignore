@@ -5,5 +5,8 @@
 !java_session.py
 !local_model.py
 !check_kuma.py
+!configure_strategy.py
+!validate_preflight.py
+!export_evidence.py
 !requirement.md
 !my-agent.jar

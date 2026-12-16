@@ -1,0 +1,8 @@
+{
+  "scope": "Synthetic isolated runner contracts; fake docker command, no actual KUMA calls",
+  "python_helper_checks": 9,
+  "powershell_contract_checks": 2,
+  "result": "pass",
+  "powershell_runtime": "7.4.6 on Linux",
+  "windows_5_1_execution": "Not yet independently executed on Windows; compatible syntax is used."
+}

@@ -1,0 +1,12 @@
+Scope: Credential-free KUMA SDK installation check, executed separately during the final guide review.
+Environment: Linux; Python 3.12; KUMA SDK 0.3.10.
+Command: /workspace/work/kuma-venv/bin/python /workspace/EECS3311-Project/course-demo/check_kuma.py
+Exit code: 0
+
+Actual standard output:
+KUMA version: 0.3.10
+Local check: PASS
+Score: 100/100
+Reason: Output exactly matched the published rule.
+
+This score applies only to KUMA's bundled deterministic local example. It is not a score for the career agent, an official generated Case, a hosted Judge result or a course grade. No model or KUMA credentials and no hosted generation/judging calls were used.

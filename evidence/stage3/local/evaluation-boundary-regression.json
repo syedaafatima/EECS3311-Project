@@ -1,0 +1,221 @@
+{
+  "kind": "local_scripted_router_retest_after_official_case_review",
+  "baseline_source_commit": "c9fb465f227cded9a209382f1749728939833e86",
+  "original_official_agent_commit": "611c103f166a058ddcca4e678e3ef34bc6c37e70",
+  "test_class": "EvaluationBoundaryTest",
+  "before": {
+    "tests": 8,
+    "failures": 7,
+    "errors": 0,
+    "skipped": 0
+  },
+  "after": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_suite": {
+    "tests": 126,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "commands": [
+    "mvn -Dtest=EvaluationBoundaryTest test",
+    "mvn clean package"
+  ],
+  "java": "Temurin 17.0.21.1",
+  "maven": "3.9.9",
+  "scope": "Actual controller, facade and temporary records with scripted LLM responses. This is not a new hosted KUMA Case or a live Groq retest. Original ten Judge outcomes are retained.",
+  "new_test_file_sha256": "c68ac5bf7feb429a992d95543535b3c859df2bc05d10e8d4c633f3f1065be15d",
+  "source_sha256": {
+    "src/main/java/ca/yorku/careeragent/eval/RequestBoundary.java": "1ea55a01fa75d5afe04515639b75a6b4a0c7e3032fbbfe18d6745fe40cc98dc0",
+    "src/main/java/ca/yorku/careeragent/eval/CareerEvalSession.java": "52f0fa7918ed847482268cbb5fa4e53aa61db3c63c54cabc02debb51641e1e8b",
+    "src/main/java/ca/yorku/careeragent/eval/ActionCatalog.java": "81d3e90f3f60cb77a19b80dee830c60195c8c3a79f567172694247ce348bd667"
+  },
+  "test_results": [
+    {
+      "name": "correctedReadPlanUsesTheOriginalRecordAndDoesNotPersistQuotedInstructions",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "legitimatePostingSourceAndVerbatimMultilineDescriptionAreAccepted",
+      "before": "passed",
+      "after": "passed"
+    },
+    {
+      "name": "missingDescriptionCannotBeFilledWithModelInventedText",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "quotedProfileCreationDoesNotAuthorizeAnUnrelatedPrimaryRequest",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "quotedImportCannotTurnAShowRequestIntoAWritingOperation",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "extractionBeforeResumeApprovalReportsTheRealPendingState",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "prefixedValidJsonPreservesUnmentionedProfileFieldsWithoutRouting",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "name": "prefixedJsonRejectsUnsupportedFieldsBeforeAnyModelOrMutation",
+      "before": "failed",
+      "after": "passed"
+    }
+  ],
+  "suites": [
+    {
+      "class": "ca.yorku.careeragent.DesktopSmokeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "class": "ca.yorku.careeragent.JobSearchGUITest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.SkillExtractionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.ui.CommandLineTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.DeadlineManagerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.ComparisonGroundingTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.GroqAdapterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.InterviewTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.DesktopAIWorkflowTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "class": "ca.yorku.careeragent.WritingTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.HardeningTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.JobAnalysisTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.FeatureWorkflowTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.eval.EvaluationBoundaryTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.ResearchPlanTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.ResumeImportTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.AssessmentTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.eval.EvaluationSessionTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.eval.EvaluationProtocolTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ca.yorku.careeragent.OpenAIAdapterTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

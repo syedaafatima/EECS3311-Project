@@ -1,0 +1,15 @@
+{
+  "kind": "local_integration_regression",
+  "test": "EvaluationSessionTest.explicitRecordSelectionChangesTheFollowupReference",
+  "before": {
+    "checks": 18,
+    "failures": 1,
+    "behavior": "A follow-up using $lastJob referred to the newer J02 after the user selected J01."
+  },
+  "change": "Update references after successful selection as well as after actual record creation.",
+  "after": {
+    "checks": 18,
+    "failures": 0
+  },
+  "official_case_run_id": null
+}

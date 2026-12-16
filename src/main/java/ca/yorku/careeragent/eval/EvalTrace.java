@@ -1,12 +1,9 @@
 package ca.yorku.careeragent.eval;
 
-import ca.yorku.careeragent.llm.Json;
-import ca.yorku.careeragent.llm.LLMClient;
-import io.opentelemetry.api.trace.Span;
-import io.opentelemetry.api.trace.StatusCode;
+import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Tracer;
-import io.opentelemetry.context.Scope;
 import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
@@ -18,96 +15,67 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
-/** Input-owned export, adapted from the course EvalTrace; no global provider. */
-final class EvalTrace implements AutoCloseable {
+/** Input-owned exporter adapted from the course EvalTrace; never shared across leases. */
+public final class EvalTrace implements AutoCloseable {
     private final CheckedExporter exporter;
     private final SdkTracerProvider provider;
     private final Tracer tracer;
 
-    EvalTrace(SpanExporter exporter) {
-        this.exporter = new CheckedExporter(exporter);
-        provider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(this.exporter)).build();
-        tracer = provider.get("career-agent.evaluation");
+    private EvalTrace(CheckedExporter exporter) {
+        this.exporter = exporter;
+        provider = exporter == null ? null : SdkTracerProvider.builder()
+                .addSpanProcessor(SimpleSpanProcessor.create(exporter)).build();
+        tracer = provider == null ? OpenTelemetry.noop().getTracer("careeragent.eval")
+                : OpenTelemetrySdk.builder().setTracerProvider(provider).build().getTracer("careeragent.eval");
     }
 
-    static EvalTrace fromSettings(Map<?, ?> settings) {
-        Set<String> fields = Set.of("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
-                "OTEL_EXPORTER_OTLP_TRACES_PROTOCOL", "OTEL_EXPORTER_OTLP_TRACES_HEADERS");
-        if (!settings.keySet().equals(fields)) throw new IllegalArgumentException("Invalid evaluation export settings.");
-        URI endpoint = URI.create(Json.text(settings.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")));
-        String protocol = Json.text(settings.get("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL"));
-        String headers = Json.text(settings.get("OTEL_EXPORTER_OTLP_TRACES_HEADERS"));
-        if (!"http".equals(endpoint.getScheme()) || !List.of("127.0.0.1", "localhost", "::1", "[::1]").contains(endpoint.getHost())
-                || endpoint.getPort() < 1 || endpoint.getPort() > 65535 || endpoint.getUserInfo() != null
-                || endpoint.getQuery() != null || endpoint.getFragment() != null || !"/v1/traces".equals(endpoint.getPath())
-                || !protocol.equals("http/protobuf") || !headers.startsWith("Authorization=Bearer ")
-                || !headers.substring("Authorization=Bearer ".length()).matches("[A-Za-z0-9._~-]+")) {
-            throw new IllegalArgumentException("Expected the local receiver settings from the course runner.");
+    public static EvalTrace disabled() { return new EvalTrace(null); }
+
+    public static EvalTrace fromSettings(Map<?, ?> settings) {
+        Object address = settings.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT");
+        Object protocol = settings.get("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL");
+        Object authorization = settings.get("OTEL_EXPORTER_OTLP_TRACES_HEADERS");
+        String prefix = "Authorization=Bearer ";
+        if (!(address instanceof String endpoint) || !(authorization instanceof String headers)
+                || !"http/protobuf".equals(protocol) || !headers.startsWith(prefix)
+                || headers.length() <= prefix.length() || headers.length() > 4096
+                || headers.chars().anyMatch(c -> c < 32 || c > 126)) {
+            throw new IllegalArgumentException("Invalid course Trace settings.");
         }
-        return new EvalTrace(OtlpHttpSpanExporter.builder().setEndpoint(endpoint.toString())
+        URI uri;
+        try { uri = URI.create(endpoint); }
+        catch (IllegalArgumentException e) { throw new IllegalArgumentException("Invalid course Trace endpoint."); }
+        if (!"http".equals(uri.getScheme()) || !List.of("localhost", "127.0.0.1", "[::1]").contains(uri.getHost())
+                || uri.getPort() < 1024 || uri.getUserInfo() != null || uri.getRawQuery() != null
+                || uri.getRawFragment() != null || !"/v1/traces".equals(uri.getPath())) {
+            throw new IllegalArgumentException("Trace export must use the local course receiver.");
+        }
+        SpanExporter delegate = OtlpHttpSpanExporter.builder().setEndpoint(endpoint)
                 .addHeader("Authorization", headers.substring("Authorization=".length()))
-                .setTimeout(Duration.ofSeconds(3)).build());
+                .setTimeout(Duration.ofSeconds(3)).build();
+        return new EvalTrace(new CheckedExporter(delegate));
     }
 
-    Span agentSpan() {
-        return tracer.spanBuilder("invoke_agent career-agent").startSpan()
-                .setAttribute("gen_ai.operation.name", "invoke_agent");
+    public Tracer tracer() { return tracer; }
+
+    /** True only after at least one actual export and every submitted export succeeded. */
+    public boolean delivered() {
+        return provider != null && provider.forceFlush().join(4, TimeUnit.SECONDS).isSuccess()
+                && !exporter.exports.isEmpty()
+                && CompletableResultCode.ofAll(exporter.exports).join(4, TimeUnit.SECONDS).isSuccess();
     }
 
-    /** The project uses JDK HttpClient, so supplement its actual unsupported model call. */
-    String model(LLMClient client, String instructions, String context) {
-        Span span = tracer.spanBuilder("chat career-agent").startSpan()
-                .setAttribute("gen_ai.operation.name", "chat")
-                .setAttribute("gen_ai.input.messages", Json.encode(List.of(
-                        Map.of("role", "system", "content", instructions), Map.of("role", "user", "content", context))));
-        try (Scope ignored = span.makeCurrent()) {
-            String answer = client.complete(instructions, context);
-            span.setAttribute("gen_ai.output.messages", Json.encode(List.of(Map.of("role", "assistant", "content", answer))));
-            span.setStatus(StatusCode.OK);
-            return answer;
-        } catch (RuntimeException error) {
-            span.setStatus(StatusCode.ERROR, "Model call failed; no model response was fabricated.");
-            throw error;
-        } finally { span.end(); }
-    }
-
-    String tool(String name, Map<String, String> arguments, Supplier<String> operation) {
-        Span span = tracer.spanBuilder("execute_tool " + name).startSpan()
-                .setAttribute("gen_ai.operation.name", "execute_tool")
-                .setAttribute("gen_ai.tool.name", name)
-                .setAttribute("gen_ai.tool.call.arguments", Json.encode(arguments));
-        try (Scope ignored = span.makeCurrent()) {
-            String output = operation.get();
-            boolean ok = !output.startsWith("ERROR:") && !output.startsWith("Unknown request:");
-            span.setAttribute("gen_ai.tool.call.result", Json.encode(Map.of("ok", ok, "output", output)));
-            span.setStatus(ok ? StatusCode.OK : StatusCode.ERROR);
-            return output;
-        } catch (RuntimeException error) {
-            span.setStatus(StatusCode.ERROR, "Career operation failed.");
-            span.setAttribute("gen_ai.tool.call.result", Json.encode(Map.of("ok", false, "error", "Career operation failed.")));
-            throw error;
-        } finally { span.end(); }
-    }
-
-    boolean delivered() {
-        boolean flushed = provider.forceFlush().join(4, TimeUnit.SECONDS).isSuccess();
-        return flushed && !exporter.deliveries.isEmpty()
-                && CompletableResultCode.ofAll(exporter.deliveries).join(4, TimeUnit.SECONDS).isSuccess();
-    }
-
-    @Override public void close() { provider.close(); }
+    @Override public void close() { if (provider != null) provider.close(); }
 
     private static final class CheckedExporter implements SpanExporter {
         private final SpanExporter delegate;
-        private final Collection<CompletableResultCode> deliveries = new ConcurrentLinkedQueue<>();
+        private final Collection<CompletableResultCode> exports = new ConcurrentLinkedQueue<>();
         CheckedExporter(SpanExporter delegate) { this.delegate = delegate; }
         @Override public CompletableResultCode export(Collection<SpanData> spans) {
-            CompletableResultCode result = delegate.export(spans); deliveries.add(result); return result;
+            CompletableResultCode result = delegate.export(spans); exports.add(result); return result;
         }
         @Override public CompletableResultCode flush() { return delegate.flush(); }
         @Override public CompletableResultCode shutdown() { return delegate.shutdown(); }

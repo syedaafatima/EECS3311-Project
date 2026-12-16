@@ -20,10 +20,12 @@ data/
 !.env.example
 config.local.json
 
-# Private Stage 3 runs and generated artifacts
+# Evaluation working state, private runs and build artifacts
+.eval-data/
+.venv/
+__pycache__/
+*.pyc
 course-demo/my-agent.jar
 course-demo/results/
 course-demo/catalog.json
-.career-eval-*/
-__pycache__/
-*.pyc
+course-demo/strategy-selection.json
