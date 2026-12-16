@@ -53,8 +53,8 @@ using the shipped sample files.
 To run tests separately, use `mvn test`. Tests use injected model responses/local
 HTTP endpoints and do not need a real API key. Two optional native-window checks
 run when `DISPLAY` is configured and a desktop Java runtime is available; otherwise
-they are skipped. The suite now contains 95 checks, including eight standalone CLI
-checks and seven comparison-grounding checks: the current headless run passes 93 and skips the two native-window checks.
+they are skipped. The suite now contains 115 checks, including twenty Stage 3
+evaluation checks: the current headless run passes 113 and skips the two native-window checks.
 The earlier desktop-enabled run passed the original 80 checks, including an
 end-to-end F01–F17 workflow and native AI consent/review dialogs. See the
 [feature verification record](docs/feature-verification.md) for coverage and limits.
@@ -339,3 +339,15 @@ For implementation status and limitations, see the
 [Stage 2 implementation report](stage2-report.pdf),
 [commit summary](docs/weekly-commit-summary.md),
 [implemented UML](Diagrams/stage2_class_diagram.png).
+
+## 6. Stage 3 evaluation
+
+The executable JAR supports `--eval-session`: one persistent Case session reads
+UTF-8 JSON lines and returns one actual response with the matching ID per Input.
+It reuses the career services and isolated Case records, with checked per-Input
+model/tool telemetry. The GUI, interactive CLI and JSON task modes remain available.
+
+See [course-demo/README.md](course-demo/README.md) for the supplied KUMA template,
+build, Docker, private provider configuration, preflight and one-Case evaluation
+commands. Select and record an available Strategy Group/version before official
+evaluation. Local checks are separate from the ten required official Cases.

@@ -1,0 +1,57 @@
+{
+  "kind": "Docker local fixture with actual career services and KUMA receiver",
+  "scripted_model": true,
+  "official_cases_generated": 0,
+  "live_provider_calls": 0,
+  "observations": [
+    {
+      "input": 1,
+      "output": "Profile saved for Demo Candidate.",
+      "spans": 4,
+      "models": 1,
+      "tools": 2,
+      "model_statuses": [
+        {
+          "input": "present",
+          "output": "present"
+        }
+      ],
+      "tool_statuses": [
+        {
+          "arguments": "present",
+          "result": "present"
+        },
+        {
+          "arguments": "present",
+          "result": "present"
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "input": 2,
+      "output": "CandidateProfile{name='Demo Candidate', educationLevel='BSc', experience='', skills=[], interests=[], locationPreference=''}",
+      "spans": 4,
+      "models": 1,
+      "tools": 2,
+      "model_statuses": [
+        {
+          "input": "present",
+          "output": "present"
+        }
+      ],
+      "tool_statuses": [
+        {
+          "arguments": "present",
+          "result": "present"
+        },
+        {
+          "arguments": "present",
+          "result": "present"
+        }
+      ],
+      "reasons": []
+    }
+  ],
+  "tested_jar_sha256": "010d2775952e4ba9628c52d7afe43307433eba0e6a512f14142fa1ab4366b33b"
+}

@@ -1,6 +1,10 @@
 # Feature verification
 
-The suite contains **95 tests** after adding eight standalone CLI checks and seven comparison-grounding checks. The
+This Stage 2 record covers the **95-test baseline** before Stage 3 integration.
+Additional evaluation checks and current totals are documented in the README and
+[Stage 3 setup](../course-demo/README.md).
+
+The baseline contains **95 tests** after adding eight standalone CLI checks and seven comparison-grounding checks. The
 current headless Maven package run passes **93**, with no failures/errors and two
 native-window checks skipped. The earlier desktop-enabled run passed the original
 **80 tests with no failures, errors or skips**.

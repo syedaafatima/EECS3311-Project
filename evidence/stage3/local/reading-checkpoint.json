@@ -1,0 +1,25 @@
+{
+  "repository_commit": "b8ad767d40c7c0a40b91e45b0a56bd5019242a90",
+  "user_reading_request": "Read the project repository and these folders",
+  "user_start_request": "okay lets start stage 3. Don't push anything without my approval",
+  "entry_points": {
+    "jar_main": "ca.yorku.careeragent.ui.JobSearchCLI -> CommandLine",
+    "gui": "ca.yorku.careeragent.ui.JobSearchGUI"
+  },
+  "session_state": "AgentController owns pending previews; Repository and LocalRecords persist data; use one shared controller/facade per evaluation Case",
+  "model": "ConfiguredLLMClient selects Groq or OpenAI using custom JDK HttpClient; default Groq openai/gpt-oss-20b",
+  "build": "mvn package -> target/career-agent.jar",
+  "integration_required": "Add --eval-session with matching JSON IDs and per-Input checked model/tool telemetry; call existing career services",
+  "documents_read": {
+    "Stage3-Instruction.pdf": "a1a877a83fedaca5025a2a2b89bfdd750c9be9fc791169d32cc80ced5dcdb201",
+    "KUMA-Guide.pdf": "2e5f2167584878739e7a1b68d66e54b6bc6cc6211826f9972a028606319e8871"
+  },
+  "original_python_templates_to_preserve": [
+    "evaluate.py",
+    "java_session.py",
+    "preflight.py",
+    "local_model.py",
+    "check_kuma.py"
+  ],
+  "push_requires_approval": true
+}

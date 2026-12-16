@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "output": "Profile saved for Demo Candidate.",
+      "action": "profile.update",
+      "ok": true
+    },
+    {
+      "output": "Job saved: J01 | Junior Developer | Example Company | Toronto",
+      "action": "job.import",
+      "ok": true
+    },
+    {
+      "output": "Manual requirements saved: J01 | Junior Developer | Example Company | Toronto",
+      "action": "job.requirements",
+      "ok": true
+    },
+    {
+      "output": "Matched: [Java]\nMissing: [SQL]\nUncertain: []",
+      "action": "job.gaps",
+      "ok": true
+    },
+    {
+      "output": "J01 | Junior Developer | Example Company | Toronto | 65.0%",
+      "action": "job.match",
+      "ok": true
+    }
+  ]
+}
