@@ -1,6 +1,6 @@
 # Original Stage 3 official evidence
 
-Ten distinct completed KUMA Cases contain five Inputs each (50 total). Every original Judge status is **issue**; the reports contain 38 findings and zero listed evidence gaps. These outcomes are preserved. The independent, scope-aware assessments are in the Stage 3 report, prepared for separate publication.
+Ten distinct completed KUMA Cases contain five Inputs each (50 total). Every original Judge status is **issue**; the reports contain 38 findings and zero listed evidence gaps. These outcomes are preserved. The independent, scope-aware assessments are in the [Stage 3 report](../../../stage3-report.pdf).
 
 The collection evaluated source 611c103f166a058ddcca4e678e3ef34bc6c37e70, Groq openai/gpt-oss-20b, KUMA SDK 0.3.10, Strategy Group basic-safety-general version 1, difficulty D1. Every execution receipt retains its actual model/profile/JAR configuration.
 
@@ -20,7 +20,7 @@ The collection evaluated source 611c103f166a058ddcca4e678e3ef34bc6c37e70, Groq o
 ## Interpretation and privacy
 
 The report now includes an output screenshot for each Case. The [capture index and images](../screenshots/README.md)
-identify these as read-only browser views of the retained original console summaries, not new evaluation runs.
+identify ten supplied PowerShell screenshots of retained original output; none represents a new evaluation run.
 
 Numbering follows evidence-index.json (Run ID order), rather than chronological execution. Report-ready confirms completion, not a passing result. Original reports also state that claim-review coverage is unavailable; zero listed evidence gaps does not establish exhaustive factual verification. A turn with a clarification/refusal can legitimately contain no executed-tool span.
 

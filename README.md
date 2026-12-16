@@ -179,7 +179,7 @@ commands, Bash instructions, recovery and separate retests, and
 
 - [Stage 1 report](<Stage 1 Project Report.pdf>)
 - [Stage 2 report](stage2-report.pdf) · [Implemented UML](Diagrams/stage2_class_diagram.png)
-- Stage 3 report PDF: prepared for separate publication; covers setup, Codex collaboration, tests, ten Case assessments and retests.
+- [Stage 3 report](stage3-report.pdf): setup, Codex collaboration, tests, ten Case assessments and retests.
 - [Official KUMA evidence](evidence/stage3/official/README.md) · [Evaluation screenshots](evidence/stage3/screenshots/README.md)
 - [Local test and preflight evidence](evidence/stage3/local) · [Feature verification](docs/feature-verification.md)
 - [Implementation status and limitations](docs/stage2-progress.md) · [Commit summary](docs/weekly-commit-summary.md)

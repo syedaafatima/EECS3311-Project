@@ -1,0 +1,15 @@
+Local provider connectivity recheck — transcribed PowerShell output
+
+Provenance: command and result supplied in the conversation after reviewing the
+original Case 02 rate-limit failure. This is a transcription, not raw OTLP evidence.
+
+Command, from the repository root:
+'{"action":"ai.verify","input":{}}' | java -jar .\target\career-agent.jar --input - --allow-ai --data-dir .\data\provider-recheck
+
+Reported output:
+{"ok":true,"results":[{"output":"Live LLM verification succeeded. The configured model returned the expected JSON response.","ok":true,"action":"ai.verify"}]}
+
+Scope: one later CLI connectivity request completed successfully. No official KUMA
+Case was generated or judged. This does not establish a successful replay of Case
+02, a completed stateful trace-capture preflight, or immunity from future rate limits.
+The original Case 02 HTTP 429 and original Judge outcome remain unchanged.
